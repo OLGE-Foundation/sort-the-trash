@@ -21,3 +21,6 @@ npm-debug.log*
 
 # Vite cache
 .vite/
+
+# Test artifacts
+.playwright-mcp/

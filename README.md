@@ -1,45 +1,57 @@
 # 🗑️ Sort the Trash
 
-An educational web game by OLGE. Catch falling waste items and drop each one into
+[![CI](https://github.com/OWNER/sort-the-trash/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/sort-the-trash/actions/workflows/ci.yml)
+[![Deploy](https://github.com/OWNER/sort-the-trash/actions/workflows/deploy.yml/badge.svg)](https://github.com/OWNER/sort-the-trash/actions/workflows/deploy.yml)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
+
+An educational web game by **OLGE**. Catch falling waste items and drop each one into
 the correct bin — **Compost, Recyclable, Hazardous,** or **Non-Recyclable** — and learn
 real waste-sorting facts as you play.
 
-This is built with plain HTML, CSS, and JavaScript. **No installs, no build tools.**
-If you've never made a game before, you're in the right place — everything is commented.
+## Tech stack
 
----
+| Layer      | Choice                                              |
+| ---------- | --------------------------------------------------- |
+| Language   | TypeScript (strict mode)                            |
+| Build tool | Vite                                                |
+| Rendering  | Vanilla DOM + `requestAnimationFrame` game loop     |
+| Audio      | WebAudio API (synthesized — no audio assets)        |
+| Styling    | Hand-written CSS, custom properties, mobile-first   |
+| Quality    | ESLint (typescript-eslint) + Prettier               |
+| CI/CD      | GitHub Actions — lint/typecheck/build on every push |
+| Hosting    | GitHub Pages (auto-deploy from `main`)              |
 
-## ▶️ How to play it (run the game)
+No runtime dependencies — the shipped bundle is just the game (~7 kB gzipped JS).
 
-You have two easy options.
+## Getting started
 
-### Option A — just double-click (quickest)
-Open the folder and double-click **`index.html`**. It opens in your web browser. Done.
-
-### Option B — tiny local server (recommended)
-A local server makes fonts and files load cleanly and behaves exactly like a real website.
-Open the Terminal app, then paste these two lines:
+Requires [Node.js](https://nodejs.org) ≥ 20 (see `.nvmrc`).
 
 ```bash
-cd ~/sort-the-trash
-python3 -m http.server 8000
+npm install
+npm run dev        # dev server with hot reload → http://localhost:5173
 ```
 
-Now open your browser to **http://localhost:8000**. To stop the server, press `Ctrl + C`
-in the Terminal.
+### All scripts
 
-> Tip: To play on your **phone**, run Option B and, while your phone is on the same
-> Wi-Fi, visit `http://<your-computer-ip>:8000`. (Find your IP in System Settings → Wi-Fi → Details.)
+| Command                | What it does                              |
+| ---------------------- | ----------------------------------------- |
+| `npm run dev`          | Dev server with hot module reload         |
+| `npm run build`        | Typecheck + production build into `dist/` |
+| `npm run preview`      | Serve the production build locally        |
+| `npm run typecheck`    | TypeScript type checking only             |
+| `npm run lint`         | ESLint                                    |
+| `npm run format`       | Format everything with Prettier           |
+| `npm run format:check` | Verify formatting (used in CI)            |
 
----
+## 🎮 How to play
 
-## 🎮 Controls
-
-The game works with all three, so it plays well on a laptop or a phone:
+The game supports all three input methods, so it plays well on laptop and phone:
 
 - **Keyboard:** `←` / `→` move the item, `↓` or `Space` drops it instantly.
 - **Mouse:** drag the item and release it near the bins — or just **click a bin** to send it there.
-- **Touch (phone):** drag the item with your finger and release near the bins, or tap a bin.
+- **Touch:** drag the item with your finger and release near the bins, or tap a bin.
 
 You have **3 lives** per level. Put an item in the wrong bin and you lose one (and learn
 where it should have gone). Sort enough items correctly to finish the level — your score
@@ -48,83 +60,77 @@ carries over from level to level.
 From **level 11** onward, several items fall at the same time! The glowing item is the one
 your keyboard (and bin taps) control — it's always the one closest to the bins.
 
----
+High scores are saved on your device (localStorage) and shown on the Leaderboard —
+nothing is sent anywhere, no accounts needed.
 
-## 📁 What's in this folder
+## Project structure
 
 ```
-sort-the-trash/
-├── index.html      ← the page itself (all the screens live here)
-├── css/style.css   ← colors, fonts, layout
-├── js/
-│   ├── data.js     ← THE CONTENT: items, bins, levels, facts, scoring  ⭐ edit this
-│   ├── sound.js    ← synthesized sound effects (no audio files needed)
-│   ├── game.js     ← the game engine (falling, input, scoring)
-│   ├── ui.js       ← screens, popups, level select, leaderboard
-│   └── main.js     ← connects everything and makes buttons work
-├── assets/         ← (empty) put real logo/images/sounds here later
-└── README.md       ← this file
+├── index.html              # single page — all screens live here as <section>s
+├── src/
+│   ├── main.ts             # entry point: wires engine ↔ UI, button handlers
+│   ├── game.ts             # game engine: spawning, physics, input, scoring
+│   ├── ui.ts               # screens, HUD, modals, leaderboard, learn page
+│   ├── data.ts             # ALL content: bins, items, levels, scoring rules
+│   ├── sound.ts            # synthesized sound effects (WebAudio)
+│   └── style.css           # all styling
+├── public/                 # static assets served as-is
+└── .github/workflows/      # CI + GitHub Pages deploy
 ```
 
-The only file you need to touch to add content is **`js/data.js`**.
+### Adding content
 
----
+All game content lives in [`src/data.ts`](src/data.ts) — separate from the engine on purpose.
 
-## ✏️ How to add your own stuff (no experience needed)
+**New waste item** — add one object to `ITEMS`:
 
-Open **`js/data.js`** in any text editor. Each change below is just copy-paste-edit.
-
-### Add a new trash item
-Find the `ITEMS` list and add a line like the others:
-
-```js
+```ts
 { name: "Plastic Straw", emoji: "🥤", bin: "nonRecyclable", fact: "Straws are too small and light to recycle." },
 ```
 
-- `name` — what the player sees
-- `emoji` — its picture (pick any emoji)
-- `bin` — the correct bin: `"compost"`, `"recyclable"`, `"hazardous"`, or `"nonRecyclable"`
-- `fact` — the educational note shown after sorting
+**Tweak or add a level** — each entry in `LEVELS` is one line:
 
-### Tweak or add a level (all 15 are included)
-Find the `LEVELS` list — each level is one line. The knobs:
-
-```js
+```ts
 {
-  level: 16,                  // its number
-  speed: 270,                 // bigger = falls faster (pixels per second)
-  itemsToSort: 90,            // correct sorts needed to finish
-  concurrent: 3,              // how many items fall at the same time
-  allowedBins: ALL_BINS,      // or BASIC_BINS, or a custom list
-  focus: "Your new challenge",// shown in the level-start banner
+  level: 16,                   // its number
+  speed: 270,                  // bigger = falls faster (pixels per second)
+  itemsToSort: 90,             // correct sorts needed to finish
+  concurrent: 3,               // how many items fall at the same time
+  allowedBins: ALL_BINS,       // or BASIC_BINS, or a custom list
+  focus: "Your new challenge", // shown in the level-start banner
 },
 ```
 
-Only items whose `bin` is in `allowedBins` will appear, so a level is always solvable.
+Only items whose `bin` is in `allowedBins` appear, so a level is always solvable.
+The types (`WasteItem`, `Level`, `BinId`) catch mistakes at compile time.
 
-### Use real images instead of emoji (optional, later)
-Put image files in `assets/` and we can swap the emoji for `<img>` tags. Ask and it's a
-small change — the structure is already set up for it.
+## Deployment
+
+### GitHub Pages (configured)
+
+Every push to `main` builds and deploys automatically via
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+
+One-time setup after pushing the repo to GitHub:
+
+1. Go to **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **GitHub Actions**.
+
+The site goes live at `https://<owner>.github.io/sort-the-trash/`.
+
+### Vercel / Netlify
+
+Also works out of the box — both auto-detect Vite:
+
+- **Build command:** `npm run build`
+- **Output directory:** `dist`
+
+## Roadmap
+
+- Real artwork (drop files into `public/`, swap the emoji)
+- Online global leaderboard (needs a small backend)
+- Unit tests for the scoring engine (Vitest slots straight into this setup)
 
 ---
 
-## 🏆 Scores
-
-High scores are saved **on your device** (in the browser) and shown on the Leaderboard.
-Nothing is sent anywhere — no internet or accounts needed. A shared online leaderboard
-can be added later if you want one.
-
----
-
-## 🚧 What's built vs. what's next
-
-**Built now (the complete game):**
-- All **15 levels** from the design doc, with a level-select screen that remembers your progress
-- Falling items (2–3 at once on later levels!), 4 bins, 3 lives, scoring with streak/speed/perfect bonuses
-- Correct & wrong feedback with educational facts, level-intro banners, confetti on wins
-- Synthesized **sound effects** (toggle on the Home screen)
-- Keyboard, mouse, and touch controls; local leaderboard; auto-pause when you switch tabs
-
-**Easy to add later:**
-- Real artwork (drop into `assets/`, swap the emoji)
-- Online global leaderboard (needs a small server)
+© OLGE — an OLGE sustainability game.
