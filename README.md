@@ -1,7 +1,7 @@
 # 🗑️ Sort the Trash
 
-[![CI](https://github.com/OWNER/sort-the-trash/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/sort-the-trash/actions/workflows/ci.yml)
-[![Deploy](https://github.com/OWNER/sort-the-trash/actions/workflows/deploy.yml/badge.svg)](https://github.com/OWNER/sort-the-trash/actions/workflows/deploy.yml)
+[![CI](https://github.com/malikturkp/sort-the-trash/actions/workflows/ci.yml/badge.svg)](https://github.com/malikturkp/sort-the-trash/actions/workflows/ci.yml)
+[![Deploy](https://github.com/malikturkp/sort-the-trash/actions/workflows/deploy.yml/badge.svg)](https://github.com/malikturkp/sort-the-trash/actions/workflows/deploy.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 
