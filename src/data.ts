@@ -88,12 +88,12 @@ export const ITEMS: WasteItem[] = [
     fact: "Banana peels break down in weeks and enrich soil with potassium.",
   },
   {
-    name: "Apple Core",
+    name: "Apple",
     emoji: "🍎",
     bin: "compost",
     from: 3,
     tags: ["kitchen"],
-    fact: "Apple cores compost quickly, seeds and all.",
+    fact: "Apples compost quickly, core, seeds and all.",
   },
   {
     name: "Vegetable Scraps",
@@ -149,12 +149,12 @@ export const ITEMS: WasteItem[] = [
     fact: "Dry leaves are 'browns': the carbon that balances a compost pile.",
   },
   {
-    name: "Grass Clippings",
+    name: "Plant Cuttings",
     emoji: "🌿",
     bin: "compost",
     from: 7,
     tags: [],
-    fact: "Fresh grass clippings are 'greens', rich in nitrogen.",
+    fact: "Fresh plant cuttings are 'greens', rich in nitrogen.",
   },
   {
     name: "Wilted Flowers",
@@ -213,7 +213,7 @@ export const ITEMS: WasteItem[] = [
     fact: "Used paper towel is too short-fibred to recycle, but with only food on it, it composts.",
   },
   {
-    name: "PET Bottle",
+    name: "Plastic Bottle",
     bin: "recyclable",
     from: 1,
     tags: [],
@@ -267,7 +267,6 @@ export const ITEMS: WasteItem[] = [
   },
   {
     name: "Glass Bottle",
-    emoji: "🍾",
     bin: "recyclable",
     from: 2,
     tags: ["party"],
@@ -322,7 +321,6 @@ export const ITEMS: WasteItem[] = [
   },
   {
     name: "Light Bulb",
-    emoji: "💡",
     bin: "hazardous",
     from: 8,
     tags: [],
@@ -344,7 +342,6 @@ export const ITEMS: WasteItem[] = [
   },
   {
     name: "Household Chemicals",
-    emoji: "🧪",
     bin: "hazardous",
     from: 8,
     tags: ["kitchen"],
@@ -359,7 +356,7 @@ export const ITEMS: WasteItem[] = [
     fact: "One litre of used motor oil can spoil a huge amount of water. Garages often take it back.",
   },
   {
-    name: "Smartphone",
+    name: "Old Phone",
     emoji: "📱",
     bin: "hazardous",
     from: 9,
@@ -399,12 +396,12 @@ export const ITEMS: WasteItem[] = [
     fact: "Anything with a plug, a battery or a cable is e-waste.",
   },
   {
-    name: "Smartwatch",
+    name: "Wrist Watch",
     emoji: "⌚",
     bin: "hazardous",
     from: 9,
     tags: ["device"],
-    fact: "Small gadgets hide small batteries. They are e-waste too.",
+    fact: "Watches hide small batteries, so they are e-waste too.",
   },
   {
     name: "Thermometer",
@@ -424,22 +421,21 @@ export const ITEMS: WasteItem[] = [
   },
   {
     name: "Nail Polish",
-    emoji: "💅",
     bin: "hazardous",
     from: 10,
     tags: ["tricky", "bathroom"],
     fact: "Nail polish is flammable and holds strong solvents, so it is hazardous waste.",
   },
   {
-    name: "Printer Cartridge",
+    name: "Printer",
     emoji: "🖨️",
     bin: "hazardous",
     from: 10,
     tags: ["tricky", "office"],
-    fact: "Ink and toner cartridges need special handling. Many shops take them back.",
+    fact: "Printers are e-waste, and their ink and toner need special handling.",
   },
   {
-    name: "Unused Firecracker",
+    name: "Firecracker",
     emoji: "🧨",
     bin: "hazardous",
     from: 10,
@@ -462,7 +458,8 @@ export const ITEMS: WasteItem[] = [
     fact: "Disposable masks mix several materials and can't be recycled.",
   },
   {
-    name: "Ceramic",
+    name: "Ceramic Plate",
+    emoji: "🍽️",
     bin: "nonRecyclable",
     from: 1,
     tags: ["tricky", "kitchen"],
@@ -484,7 +481,6 @@ export const ITEMS: WasteItem[] = [
   },
   {
     name: "Candy Wrapper",
-    emoji: "🍬",
     bin: "nonRecyclable",
     from: 1,
     tags: ["party"],
@@ -515,12 +511,12 @@ export const ITEMS: WasteItem[] = [
     fact: "Pens mix plastic, metal and ink. A refillable one makes less waste.",
   },
   {
-    name: "Sticking Plaster",
+    name: "Band Aid",
     emoji: "🩹",
     bin: "nonRecyclable",
     from: 2,
     tags: ["bathroom"],
-    fact: "Used plasters are a hygiene risk, so they go in general waste.",
+    fact: "Used band aids are a hygiene risk, so they go in general waste.",
   },
   {
     name: "Balloon",
@@ -532,7 +528,6 @@ export const ITEMS: WasteItem[] = [
   },
   {
     name: "Cigarette Butt",
-    emoji: "🚬",
     bin: "nonRecyclable",
     from: 4,
     tags: ["party"],
@@ -560,7 +555,7 @@ export const ITEMS: WasteItem[] = [
     fact: "Oil spreads to everything around it. Wash the bottle and it can be recycled.",
   },
   {
-    name: "Till Receipt",
+    name: "Paper Receipt",
     emoji: "🧾",
     bin: "nonRecyclable",
     from: 10,
@@ -568,16 +563,15 @@ export const ITEMS: WasteItem[] = [
     fact: "Most receipts are coated thermal paper, which spoils paper recycling.",
   },
   {
-    name: "Takeaway Cup",
+    name: "Plastic Cup",
     emoji: "🥤",
     bin: "nonRecyclable",
     from: 10,
     tags: ["tricky", "party", "office"],
-    fact: "Takeaway cups mix paper and plastic layers that few places can recycle.",
+    fact: "Thin plastic cups, lids and straws are rarely accepted for recycling.",
   },
   {
     name: "Broken Wine Glass",
-    emoji: "🍷",
     bin: "nonRecyclable",
     from: 10,
     tags: ["tricky", "party", "kitchen"],
@@ -585,7 +579,6 @@ export const ITEMS: WasteItem[] = [
   },
   {
     name: "Broken Mirror",
-    emoji: "🪞",
     bin: "nonRecyclable",
     from: 10,
     tags: ["tricky", "bathroom"],

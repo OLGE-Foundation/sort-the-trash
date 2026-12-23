@@ -40,7 +40,7 @@ const ART: Record<string, string> = {
     <path d="M20 27h24l8 10v18q0 4-4 4H16q-4 0-4-4V37z" fill="#f7efe0" stroke="#b79b6b" stroke-width="2" stroke-linejoin="round"/>
     <path d="M17 42h30v9q0 3-3 3H20q-3 0-3-3z" fill="#8a5a33"/>
     <path d="M22 47h2M29 50h2M36 46h2M41 50h2" stroke="#5a3719" stroke-width="2.5" stroke-linecap="round"/>`,
-  "PET Bottle": bottle(
+  "Plastic Bottle": bottle(
     `<rect x="17" y="37" width="30" height="13" fill="#2f86c9"/><path d="M23 44q4-5 9 0t9 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M23 31v2M23 54v2" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
     "#2f86c9",
   ),
@@ -84,11 +84,6 @@ const ART: Record<string, string> = {
     <path d="M11 22q21-9 42 0v20q-4 12-21 14-17-2-21-14z" fill="#8fd0e6" stroke="#3f8aa6" stroke-width="2" stroke-linejoin="round"/>
     <path d="M12 30q20-5 40 0M12 37q20-5 40 0M14 44q18-4 36 0" stroke="#3f8aa6" stroke-width="2" fill="none"/>
     <path d="M25 19q7-2 14 0" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>`,
-  Ceramic: `
-    <path d="M29 6A26 26 0 0 0 14 52l9-11-4-9 9-7z" fill="#f4f7fa" stroke="#6f8296" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M36 7a26 26 0 0 1 21 28l-14-3-5-8z" fill="#f4f7fa" stroke="#6f8296" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M20 56q18 9 34-11l-14-6-7 3z" fill="#f4f7fa" stroke="#6f8296" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M23 13Q9 23 13 42M42 13q9 6 10 16M27 55q12 2 20-9" stroke="#2f6fb5" stroke-width="3" fill="none"/>`,
   "Plastic Film": `
     <path d="M14 26q20 5 44-1l-3 31-7-5-7 6-7-6-7 6-6-6-5 4z" fill="#cdeaf7" stroke="#69a6c4" stroke-width="2" stroke-linejoin="round" opacity=".9"/>
     <path d="M24 32q-3 9 0 17M37 32q3 8-1 17M48 32q-2 8 0 14" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>
@@ -99,6 +94,54 @@ const ART: Record<string, string> = {
     <path d="M8 28 15 8h34l7 20z" fill="#eef1f4" stroke="#97a3af" stroke-width="2" stroke-linejoin="round"/>
     <path d="M26 28v6h12v-6" fill="#dfe4e9" stroke="#97a3af" stroke-width="2"/>
     <g fill="#cbd3da"><circle cx="19" cy="38" r="2"/><circle cx="27" cy="45" r="2"/><circle cx="37" cy="41" r="2"/><circle cx="45" cy="47" r="2"/><circle cx="20" cy="50" r="2"/><circle cx="45" cy="36" r="2"/><circle cx="35" cy="52" r="2"/><circle cx="25" cy="16" r="2"/><circle cx="39" cy="19" r="2"/></g>`,
+  "Glass Bottle": `
+    <path d="M27 5h10v14q0 5 5 9 4 4 4 9v18q0 5-5 5H23q-5 0-5-5V37q0-5 4-9 5-4 5-9z" fill="#5fae72" stroke="#256b3a" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="25" y="4" width="14" height="5" rx="2" fill="#3f8d55" stroke="#256b3a" stroke-width="2"/>
+    <rect x="18" y="38" width="28" height="13" fill="#f4ecd4" stroke="#256b3a" stroke-width="1.500"/>
+    <path d="M23 32q-1 2-1 4M23 54v2" stroke="#d6f2dc" stroke-width="3" stroke-linecap="round"/>`,
+  "Light Bulb": `
+    <path d="M22 36V14q0-7 5-7t5 7v18q0 4 0-18 0-7 5-7t5 7v22" fill="none" stroke="#b9c4ce" stroke-width="10" stroke-linecap="round"/>
+    <path d="M22 36V14q0-7 5-7t5 7v18q0 4 0-18 0-7 5-7t5 7v22" fill="none" stroke="#fbfdff" stroke-width="6.500" stroke-linecap="round"/>
+    <path d="M16 36h32l-3 11H19z" fill="#f1f4f7" stroke="#77828c" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M23 47h18v9l-5 4h-8l-5-4z" fill="#a7b0b8" stroke="#5c6670" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M23 51h18M23 55h18" stroke="#5c6670" stroke-width="2"/>`,
+  "Household Chemicals": `
+    <path d="M24 14h16v6q8 4 8 14v21q0 5-5 5H21q-5 0-5-5V34q0-10 8-14z" fill="#2f86c9" stroke="#17507d" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="23" y="4" width="18" height="11" rx="2" fill="#e2463a" stroke="#8f1f17" stroke-width="2"/>
+    <path d="M27 6v7M32 6v7M37 6v7" stroke="#8f1f17" stroke-width="1.500"/>
+    <path d="M32 27l12 12-12 12-12-12z" fill="#fff" stroke="#d3261a" stroke-width="2.500" stroke-linejoin="round"/>
+    <path d="M32 33v6M32 43.500v.1" stroke="#1b2733" stroke-width="3" stroke-linecap="round"/>`,
+  "Nail Polish": `
+    <path d="M25 4h14l2 26H23z" fill="#2b2f38" stroke="#14171c" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M28 8l-1 18" stroke="#6d7480" stroke-width="2.500" stroke-linecap="round"/>
+    <path d="M22 30h20q9 3 9 14v9q0 7-7 7H20q-7 0-7-7v-9q0-11 9-14z" fill="#e0316f" stroke="#8d1541" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M20 39q-2 3-2 10" stroke="#ffb3cd" stroke-width="3.500" stroke-linecap="round" fill="none"/>`,
+  "Candy Wrapper": `
+    <path d="M18 22 4 12l3 12-4 7 5 5-2 12 13-8z" fill="#f59ac0" stroke="#a42a63" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M46 22l14-10-3 12 4 7-5 5 2 12-13-8z" fill="#f59ac0" stroke="#a42a63" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M17 21l8 3 6-4 8 4 8-3-2 10 3 9-8-2-7 4-7-4-10 3 3-10z" fill="#e8447f" stroke="#a42a63" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M24 27l5 9M34 25l-3 11M43 27l-6 9" stroke="#ffd0e2" stroke-width="2.500" stroke-linecap="round"/>
+    <path d="M20 24l1 13M45 25l-1 12" stroke="#a42a63" stroke-width="1.500"/>`,
+  "Cigarette Butt": `
+    <g transform="rotate(-18 32 36)"><rect x="8" y="29" width="27" height="14" rx="2" fill="#e09a4a" stroke="#8d5417" stroke-width="2"/>
+    <path d="M14 33h.1M20 37h.1M26 32h.1M17 40h.1M29 39h.1" stroke="#8d5417" stroke-width="2.500" stroke-linecap="round"/>
+    <path d="M35 29h11l4 3-3 3 4 4-5 4H35z" fill="#fbfaf6" stroke="#8a8f98" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M46 29l6 1 3 5-2 5-7 3 3-4-3-4 4-3z" fill="#4b4f56" stroke="#25282d" stroke-width="2" stroke-linejoin="round"/>
+    </g><g fill="#8a8f98"><circle cx="55" cy="47" r="2"/>
+    <circle cx="49" cy="51" r="1.500"/>
+    <circle cx="58" cy="53" r="1.500"/>
+    </g>`,
+  "Broken Wine Glass": `
+    <path d="M17 24l6-5 4 6 6-9 4 8 6-6 4 6q1 14-15 15-16-1-15-15z" fill="#d6eef5" stroke="#4a8bab" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M32 39v16M21 58q11-6 22 0z" fill="#d6eef5" stroke="#4a8bab" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M12 6l9 3-5 6zM39 3l8 5-8 4zM51 15l7-2-2 8zM50 50l8 3-7 5z" fill="#d6eef5" stroke="#4a8bab" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M22 28q1 5 5 7" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>`,
+  "Broken Mirror": `
+    <path d="M29 44h6v14q0 3-3 3t-3-3z" fill="#a3672e" stroke="#6b3f16" stroke-width="2"/>
+    <ellipse cx="32" cy="25" rx="19" ry="21" fill="#a3672e" stroke="#6b3f16" stroke-width="2"/>
+    <ellipse cx="32" cy="25" rx="14.500" ry="16.500" fill="#cfe9f3"/>
+    <path d="M34 23l-10-7M34 23l1-14M34 23l11-6M34 23l10 10M34 23l-3 18M34 23l-15 7" stroke="#3d6c82" stroke-width="2" stroke-linecap="round"/>
+    <path d="M34 23l-3-14 4 0zM34 23l12-3-1 9z" fill="#fff" opacity=".75"/>`,
 };
 
 /** The item's picture as HTML. Its name is always written beside it. */

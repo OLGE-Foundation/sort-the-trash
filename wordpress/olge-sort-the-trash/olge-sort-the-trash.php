@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OLGE Sort the Trash
  * Description: The Sort the Trash game, built into the site. Use the shortcode [olge_sort_the_trash].
- * Version: 1.1.1
+ * Version: 1.1.2
  * Requires PHP: 8.0
  * Author: OLGE Foundation
  * License: GPL-2.0-or-later
@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'OLGE_STT_VERSION', '1.1.1' );
+define( 'OLGE_STT_VERSION', '1.1.2' );
 
 require __DIR__ . '/includes/class-olge-stt-scores.php';
 OLGE_STT_Scores::init();
