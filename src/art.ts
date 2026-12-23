@@ -142,6 +142,13 @@ const ART: Record<string, string> = {
     <ellipse cx="32" cy="25" rx="14.500" ry="16.500" fill="#cfe9f3"/>
     <path d="M34 23l-10-7M34 23l1-14M34 23l11-6M34 23l10 10M34 23l-3 18M34 23l-15 7" stroke="#3d6c82" stroke-width="2" stroke-linecap="round"/>
     <path d="M34 23l-3-14 4 0zM34 23l12-3-1 9z" fill="#fff" opacity=".75"/>`,
+  "Used Paper Towel": `
+    <path d="M9 14l12-5 11 4 12-5 11 6-3 13 4 11-5 17-14 1-10-4-12 4-9-8 3-12-4-9z" fill="#fbfaf6" stroke="#8f8a7c" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M21 9l4 12-15 6M44 8l-6 13 14 6M25 21l13 0M25 21l-4 16-12 11M38 21l5 17 8 17M21 37l22 1M21 37l6 15M43 38l-6 18" stroke="#c9c3b3" stroke-width="2" fill="none" stroke-linejoin="round"/>
+    <path d="M34 41q6-6 12-2 6 5 0 10-7 4-12 0-3-4 0-8z" fill="#8a4a1f" opacity=".8"/>
+    <path d="M13 20q5-3 8 1 1 5-4 6-6-1-4-7z" fill="#c8341f" opacity=".7"/>
+    <circle cx="30" cy="30" r="2.500" fill="#8a4a1f" opacity=".8"/>
+    <circle cx="25" cy="45" r="1.800" fill="#8a4a1f" opacity=".8"/>`,
 };
 
 /** The item's picture as HTML. Its name is always written beside it. */

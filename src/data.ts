@@ -206,7 +206,6 @@ export const ITEMS: WasteItem[] = [
   },
   {
     name: "Used Paper Towel",
-    emoji: "🧻",
     bin: "compost",
     from: 10,
     tags: ["tricky", "kitchen"],
