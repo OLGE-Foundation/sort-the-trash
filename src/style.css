@@ -1265,6 +1265,20 @@
       box-shadow: none;
     }
   }
+  /* Narrow phones: keep each bin's name in one piece */
+  @media (max-width: 389px) {
+    .bins {
+      gap: 5px;
+      padding-inline: 6px;
+    }
+    .bin {
+      padding-inline: 0;
+    }
+    .bin .bin-label {
+      font-size: clamp(10px, 3.2vw, 12px);
+      letter-spacing: -0.02em;
+    }
+  }
   /* A phone on its side: every pixel of height goes to the falling items */
   @media (max-height: 480px) {
     .hud {
