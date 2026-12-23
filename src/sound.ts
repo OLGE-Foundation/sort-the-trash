@@ -6,11 +6,13 @@
    toggle (saved in localStorage) silences everything.
    ============================================================ */
 
+import { load } from "./storage";
+
 const KEY = "sortTheTrash.sound";
 let ctx: AudioContext | null = null;
 
 export function soundEnabled(): boolean {
-  return localStorage.getItem(KEY) !== "off";
+  return load(KEY) !== "off";
 }
 
 // Browsers only allow audio after a user gesture (a click/tap),
@@ -60,6 +62,9 @@ export const Sound = {
   wrong(): void {
     note(220, 0, 0.25, "sawtooth", 0.1);
     note(160, 0.12, 0.3, "sawtooth", 0.1);
+  },
+  miss(): void {
+    note(300, 0, 0.18, "sine", 0.08);
   },
   streak(): void {
     [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.07, 0.12, "square", 0.07));
