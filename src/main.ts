@@ -8,12 +8,14 @@ import "./style.css";
 import * as Game from "./game";
 import * as UI from "./ui";
 import { MARKUP } from "./markup";
+import * as Scores from "./scores";
 import { Sound } from "./sound";
 
 const { $ } = UI;
 
 function start(root: HTMLElement): void {
   root.innerHTML = MARKUP;
+  Scores.connect(root.dataset.api);
 
   // 1) Hook the engine up to the UI through callbacks
   Game.initGame(
@@ -28,6 +30,7 @@ function start(root: HTMLElement): void {
       onWrong: UI.showWrong,
       onLevelEnd: UI.showLevelEnd,
       onLevelIntro: UI.showLevelIntro,
+      onSay: UI.say,
     },
   );
 
@@ -53,6 +56,7 @@ function start(root: HTMLElement): void {
   function playLevel(index: number): void {
     Sound.ensure(); // audio is only allowed after a user tap — this is one
     showGame();
+    Scores.beginRun();
     Game.startRun(index);
   }
 
@@ -69,8 +73,8 @@ function start(root: HTMLElement): void {
       UI.renderLearn();
       UI.showScreen("screen-learn");
     } else if (action === "leaderboard") {
-      UI.renderLeaderboard();
       UI.showScreen("screen-leaderboard");
+      void UI.openLeaderboard();
     } else if (action === "toggle-sound") {
       UI.toggleSound();
     } else if (action === "home") {
@@ -83,25 +87,23 @@ function start(root: HTMLElement): void {
   function pause(): void {
     if (!Game.isRunning()) return;
     Game.pause();
-    pauseModal.hidden = false;
-    $("btn-resume").focus({ preventScroll: true });
+    UI.setModal("modal-pause", true, "btn-resume");
   }
   function resume(): void {
-    pauseModal.hidden = true;
+    UI.setModal("modal-pause", false);
     Game.resume();
-    $("playfield").focus({ preventScroll: true });
   }
   $("btn-pause").addEventListener("click", pause);
   $("btn-resume").addEventListener("click", resume);
   $("btn-pause-home").addEventListener("click", () => {
-    pauseModal.hidden = true;
-    UI.saveScore(Game.getScore()); // quitting still counts your points
+    UI.setModal("modal-pause", false);
+    Scores.saveLocal(Game.getScore()); // quitting still counts your points
     goHome();
   });
   root.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || $("contributors").hasAttribute("open")) return;
-    if (pauseModal.hidden) pause();
-    else resume();
+    if (!pauseModal.hidden) resume();
+    else pause();
   });
 
   // Auto-pause if the player switches tabs, minimizes, or scrolls away
@@ -129,19 +131,34 @@ function start(root: HTMLElement): void {
     goHome();
   });
 
-  // 6) Contributors
-  const contributors = $("contributors") as HTMLDialogElement;
-  $("btn-contributors").addEventListener("click", () => {
-    pause();
-    contributors.showModal();
+  $("save-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    UI.submitName();
   });
-  contributors.addEventListener("click", (e) => {
-    const t = e.target as HTMLElement;
-    if (t === contributors || t.closest(".dialog-close")) contributors.close();
+  $("btn-card").addEventListener("click", () => void UI.openCard());
+  $("btn-card-share").addEventListener("click", () => void UI.shareCard());
+  $("board-tabs").addEventListener("click", (e) => {
+    const board = (e.target as HTMLElement).dataset.board;
+    if (board) UI.showBoard(board as "all" | "week" | "device");
   });
 
-  // 7) Run the splash, then go Home
-  UI.runSplash(() => UI.showScreen("screen-home"));
+  // 6) Contributors and score card popups
+  $("btn-contributors").addEventListener("click", () => {
+    pause();
+    ($("contributors") as HTMLDialogElement).showModal();
+  });
+  root.querySelectorAll("dialog").forEach((dialog) => {
+    dialog.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement;
+      if (t === dialog || t.closest(".dialog-close")) dialog.close();
+    });
+  });
+
+  // 7) Load what the game needs, then go Home
+  void UI.runSplash([
+    ...[400, 600, 700].map((w) => document.fonts.load(`${w} 16px "Manrope"`)),
+    ...[...root.querySelectorAll<HTMLImageElement>(".screen img")].map((img) => img.decode()),
+  ]).then(() => UI.showScreen("screen-home"));
 }
 
 const root = document.getElementById("stt");
