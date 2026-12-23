@@ -63,6 +63,15 @@ your keyboard (and bin taps) control — it's always the one closest to the bins
 High scores are saved on your device (localStorage) and shown on the Leaderboard —
 nothing is sent anywhere, no accounts needed.
 
+## On ol-ge.org
+
+`wordpress/olge-sort-the-trash/` is a WordPress plugin that puts the game straight into a page (no iframe) with the
+shortcode `[olge_sort_the_trash]`. Its `assets/` folder is built and committed: run `npm run build:wordpress` after
+any change in `src/` and raise `OLGE_STT_VERSION`.
+
+Nothing inside the game scrolls by itself and nothing blocks the page's own scrolling. Keep it that way: no
+`overflow: auto` on screens, no `touch-action: none` except on the falling items.
+
 ## Project structure
 
 ```

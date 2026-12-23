@@ -72,9 +72,13 @@ interface FallingItem {
   w: number;
   h: number;
   speed: number;
-  spawnTime: number;
+  /** seconds in play; stands still while the game is paused */
+  age: number;
   resolved: boolean;
 }
+
+/** "intro" = level banner, "pause" = pause popup, "wrong" = wrong-bin popup */
+type Hold = "intro" | "pause" | "wrong";
 
 interface RunState {
   score: number;
@@ -91,7 +95,8 @@ interface LevelState {
   mistakes: number;
   streak: number;
   bestStreak: number;
-  paused: boolean;
+  /** why the game stands still; it runs only when this is empty */
+  holds: Set<Hold>;
   finished: boolean;
   levelStartScore: number;
 }
@@ -117,6 +122,7 @@ let currentBins: Bin[] = [];
 let itemPool: WasteItem[] = [];
 let items: FallingItem[] = []; // all items currently falling
 let dragItem: FallingItem | null = null;
+let dragPointer = -1;
 let rafId: number | null = null;
 let lastFrame = 0;
 let spawnWait = 0;
@@ -124,6 +130,7 @@ let spawnWait = 0;
 const ARROW_STEP = 28; // px per arrow-key press
 const ITEM_W = 84;
 const SPAWN_GAP = 1.1; // seconds between spawns when several fall at once
+const FIELD_H = 548; // field height the level speeds were tuned for
 const DROP_ZONE = 0.74; // releasing a drag below 74% of the field commits the drop
 
 /* ---------- Public: one-time setup ---------- */
@@ -137,7 +144,9 @@ export function initGame(refs: GameRefs, callbacks: Partial<GameCallbacks>): voi
   document.addEventListener("keydown", onKey);
   playfield.addEventListener("pointerdown", onPointerDown);
   document.addEventListener("pointermove", onPointerMove);
-  document.addEventListener("pointerup", onPointerUp);
+  document.addEventListener("pointerup", (e) => onPointerEnd(e, true));
+  // The phone took over the touch (a call, a system gesture): let go of the item.
+  document.addEventListener("pointercancel", (e) => onPointerEnd(e, false));
 }
 
 /* ---------- Public: runs & levels ---------- */
@@ -159,6 +168,8 @@ export function retryLevel(): void {
 
 function startLevel(i: number): void {
   stopLoop();
+  toastEl.hidden = true;
+  streakEl.hidden = true;
   clearItems();
   const level = LEVELS[i];
   if (!level || !run) return;
@@ -171,7 +182,7 @@ function startLevel(i: number): void {
     mistakes: 0,
     streak: 0,
     bestStreak: 0,
-    paused: true, // frozen until the level-intro banner finishes
+    holds: new Set(["intro"]), // frozen until the level-intro banner finishes
     finished: false,
     levelStartScore: run.score,
   };
@@ -183,12 +194,8 @@ function startLevel(i: number): void {
   pushHud();
   spawnWait = 0;
 
-  cb.onLevelIntro(level, () => {
-    if (state && !state.finished) {
-      state.paused = false;
-      lastFrame = performance.now();
-    }
-  });
+  const started = state;
+  cb.onLevelIntro(level, () => started.holds.delete("intro"));
 
   lastFrame = performance.now();
   rafId = requestAnimationFrame(loop);
@@ -196,14 +203,11 @@ function startLevel(i: number): void {
 
 /* ---------- Pause / resume / quit ---------- */
 export function pause(): void {
-  if (state) state.paused = true;
+  state?.holds.add("pause");
 }
 
 export function resume(): void {
-  if (state && state.paused && !state.finished) {
-    state.paused = false;
-    lastFrame = performance.now();
-  }
+  state?.holds.delete("pause");
 }
 
 export function quit(): void {
@@ -214,7 +218,12 @@ export function quit(): void {
 }
 
 export function isRunning(): boolean {
-  return !!(state && !state.finished && !state.paused);
+  return !!(state && !state.finished && !state.holds.has("pause") && !state.holds.has("wrong"));
+}
+
+/** Items are moving and the player can act. */
+function isLive(): boolean {
+  return !!(state && !state.finished && state.holds.size === 0);
 }
 
 export function getScore(): number {
@@ -234,7 +243,7 @@ function buildBins(): void {
     el.addEventListener("click", () => {
       el.blur(); // so Space doesn't re-press this button later
       const it = activeItem();
-      if (it && state && !state.paused && !state.finished) resolveDrop(it, bin.id);
+      if (it && isLive()) resolveDrop(it, bin.id);
     });
     binsEl.appendChild(el);
   });
@@ -262,7 +271,7 @@ function spawnItem(): void {
     h: el.offsetHeight || 64,
     // ±10% speed variance keeps simultaneous items from clumping
     speed: state.level.speed * (0.9 + Math.random() * 0.2),
-    spawnTime: performance.now(),
+    age: 0,
     resolved: false,
   };
   items.push(it);
@@ -301,7 +310,7 @@ function loop(now: number): void {
   const dt = Math.min((now - lastFrame) / 1000, 0.05);
   lastFrame = now;
 
-  if (!state || state.paused || state.finished) return;
+  if (!state || !isLive()) return;
 
   // Spawn when there's room (later levels allow 2–3 at once)
   const stillNeeded = state.level.itemsToSort - state.correct;
@@ -313,12 +322,16 @@ function loop(now: number): void {
     }
   }
 
-  // Fall
+  // Fall. Speed follows the field's height, so a small phone isn't harder.
+  const scale = playfield.clientHeight / FIELD_H;
+  const maxX = playfield.clientWidth - ITEM_W;
   const maxYFor = (it: FallingItem) => playfield.clientHeight - it.h;
   for (const it of [...items]) {
-    if (state.paused) break; // a wrong-drop modal opened mid-loop
+    if (!isLive()) break; // a wrong-drop modal opened mid-loop
+    it.age += dt;
     if (it === dragItem || it.resolved) continue;
-    it.y += it.speed * dt;
+    it.x = Math.min(it.x, maxX); // the window got narrower
+    it.y += it.speed * scale * dt;
     if (it.y >= maxYFor(it)) {
       // Landed: it goes into whatever bin column it's over.
       it.y = maxYFor(it);
@@ -367,7 +380,7 @@ function resolveDrop(it: FallingItem, binId: BinId): void {
   const correct = it.data.bin === binId;
 
   if (correct) {
-    const fast = performance.now() - it.spawnTime < SCORING.fastThresholdMs;
+    const fast = it.age * 1000 < SCORING.fastThresholdMs;
 
     // Base points depend on the category (per design doc)
     let pts: number = SCORING.correct;
@@ -404,7 +417,7 @@ function resolveDrop(it: FallingItem, binId: BinId): void {
     if (state.correct >= state.level.itemsToSort) endLevel(true);
   } else {
     // Wrong bin: lose points + a life, break the streak, freeze and explain.
-    run.score += SCORING.wrongBin;
+    run.score = Math.max(0, run.score + SCORING.wrongBin);
     state.mistakes += 1;
     state.streak = 0;
     state.lives -= 1;
@@ -415,14 +428,13 @@ function resolveDrop(it: FallingItem, binId: BinId): void {
 
     const item = it.data;
     const correctBin = BIN_BY_ID[item.bin];
-    state.paused = true; // freezes ALL falling items while the popup is open
+    state.holds.add("wrong"); // freezes ALL falling items while the popup is open
     cb.onWrong({ item, correctBin }, () => {
       removeItem(it);
       if (state && state.lives <= 0) {
         endLevel(false);
       } else if (state) {
-        state.paused = false;
-        lastFrame = performance.now();
+        state.holds.delete("wrong");
       }
     });
   }
@@ -473,18 +485,22 @@ function endLevel(won: boolean): void {
 
 /* ---------- Input: keyboard ---------- */
 function onKey(e: KeyboardEvent): void {
-  if (!state || state.paused || state.finished) return;
+  // Only take the keys while the player is in the game, so the arrows and
+  // space still scroll the page for everyone else.
+  if (!isLive() || !playfield.parentElement!.contains(document.activeElement)) return;
   const it = activeItem();
   if (!it) return;
   if (e.key === "ArrowLeft") {
+    e.preventDefault();
     it.x = Math.max(0, it.x - ARROW_STEP);
     positionItem(it);
     highlightBinUnder(it.x + it.w / 2);
   } else if (e.key === "ArrowRight") {
+    e.preventDefault();
     it.x = Math.min(playfield.clientWidth - it.w, it.x + ARROW_STEP);
     positionItem(it);
     highlightBinUnder(it.x + it.w / 2);
-  } else if (e.key === "ArrowDown" || e.key === " ") {
+  } else if (e.key === "ArrowDown" || (e.key === " " && document.activeElement === playfield)) {
     e.preventDefault();
     resolveDrop(it, binIdAtX(it.x + it.w / 2)); // drop now
   }
@@ -492,12 +508,13 @@ function onKey(e: KeyboardEvent): void {
 
 /* ---------- Input: drag (mouse + touch via pointer events) ---------- */
 function onPointerDown(e: PointerEvent): void {
-  if (!state || state.paused || state.finished) return;
+  if (!isLive() || dragItem) return;
   const itemEl = (e.target as HTMLElement).closest<HTMLElement>(".item");
   if (!itemEl) return;
   const it = items.find((x) => x.el === itemEl);
   if (!it || it.resolved) return;
   dragItem = it;
+  dragPointer = e.pointerId;
   it.el.classList.add("dragging");
   if (itemEl.setPointerCapture) {
     try {
@@ -509,7 +526,7 @@ function onPointerDown(e: PointerEvent): void {
 }
 
 function onPointerMove(e: PointerEvent): void {
-  if (!dragItem || !state || state.paused) return;
+  if (!dragItem || e.pointerId !== dragPointer || !isLive()) return;
   const r = playfield.getBoundingClientRect();
   const it = dragItem;
   it.x = Math.max(0, Math.min(playfield.clientWidth - it.w, e.clientX - r.left - it.w / 2));
@@ -518,15 +535,15 @@ function onPointerMove(e: PointerEvent): void {
   highlightBinUnder(it.x + it.w / 2);
 }
 
-function onPointerUp(): void {
-  if (!dragItem) return;
+function onPointerEnd(e: PointerEvent, released: boolean): void {
+  if (!dragItem || e.pointerId !== dragPointer) return;
   const it = dragItem;
   dragItem = null;
   it.el.classList.remove("dragging");
   clearHighlight();
   // Only commit the drop if released near the bins —
   // released higher up, the item just keeps falling.
-  if (state && !state.paused && it.y + it.h >= playfield.clientHeight * DROP_ZONE) {
+  if (released && isLive() && it.y + it.h >= playfield.clientHeight * DROP_ZONE) {
     resolveDrop(it, binIdAtX(it.x + it.w / 2));
   }
 }

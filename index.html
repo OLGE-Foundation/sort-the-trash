@@ -2,10 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sort the Trash — OLGE Games</title>
     <link
       rel="icon"
@@ -19,171 +16,19 @@
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #f5f9ff;
+      }
+    </style>
   </head>
   <body>
-    <!-- ============================================================
-       The whole game lives on one page. Each "screen" below is a
-       <section>. Only the one with class "active" is visible.
-       js/ui.js handles switching between them.
-       ============================================================ -->
-    <div id="app">
-      <!-- 1. SPLASH / LOADING ------------------------------------ -->
-      <section id="screen-splash" class="screen active">
-        <div class="splash-inner">
-          <div class="logo">OLGE</div>
-          <h1 class="splash-title">Sort the Trash</h1>
-          <p class="quote" id="splash-quote">
-            “We do not inherit the Earth from our ancestors; we borrow it from our children.”
-          </p>
-          <div class="loading-bar"><div class="loading-fill" id="loading-fill"></div></div>
-          <p class="loading-text" id="loading-text">Loading…</p>
-        </div>
-      </section>
+    <!-- The game draws itself into #stt. The same element is printed by the
+         WordPress plugin on ol-ge.org. Screens: src/markup.ts -->
+    <div id="stt"></div>
 
-      <!-- 2. HOME ------------------------------------------------- -->
-      <section id="screen-home" class="screen">
-        <div class="home-inner">
-          <div class="logo small">OLGE</div>
-          <h1 class="home-title">Sort the Trash</h1>
-          <p class="home-sub">Sort falling waste into the right bin. Learn as you play!</p>
-          <div class="menu">
-            <button class="btn btn-primary" data-action="play">▶ Play Game</button>
-            <button class="btn" data-action="learn">📚 Learn About Waste</button>
-            <button class="btn" data-action="leaderboard">🏆 Leaderboard</button>
-            <button class="btn btn-toggle" data-action="toggle-sound">
-              <span id="sound-label">🔊 Sound: On</span>
-            </button>
-          </div>
-          <p class="footer-note">An OLGE sustainability game</p>
-        </div>
-      </section>
-
-      <!-- 3. GAMEPLAY -------------------------------------------- -->
-      <section id="screen-game" class="screen">
-        <!-- Heads-up display -->
-        <header class="hud">
-          <div class="hud-left">
-            <span class="lives" id="hud-lives">❤️❤️❤️</span>
-          </div>
-          <div class="hud-center">
-            <span class="hud-level" id="hud-level">Level 1</span>
-            <div class="progress"><div class="progress-fill" id="hud-progress"></div></div>
-          </div>
-          <div class="hud-right">
-            <span class="score" id="hud-score">0</span>
-            <button class="icon-btn" id="btn-pause" title="Pause">⏸</button>
-          </div>
-        </header>
-
-        <!-- Where items fall -->
-        <div class="playfield" id="playfield">
-          <!-- Falling item elements get injected here by game.js -->
-
-          <!-- Floating "+points" / streak tooltip -->
-          <div class="toast" id="toast" hidden></div>
-        </div>
-
-        <!-- The four bins -->
-        <div class="bins" id="bins">
-          <!-- Bin elements get injected here by game.js based on the level -->
-        </div>
-
-        <!-- Streak indicator -->
-        <div class="streak-badge" id="streak-badge" hidden></div>
-
-        <!-- "Level N — focus" banner shown at the start of each level -->
-        <div class="level-intro" id="level-intro" hidden>
-          <div class="level-intro-num" id="level-intro-num">Level 1</div>
-          <div class="level-intro-focus" id="level-intro-focus"></div>
-        </div>
-      </section>
-
-      <!-- 3b. LEVEL SELECT ---------------------------------------- -->
-      <section id="screen-levels" class="screen">
-        <div class="learn-inner">
-          <button class="back-btn" data-action="home">← Back</button>
-          <h1 class="learn-title">Choose a Level</h1>
-          <p class="learn-sub">Finish a level to unlock the next one.</p>
-          <div class="level-grid" id="level-grid"><!-- filled by ui.js --></div>
-        </div>
-      </section>
-
-      <!-- 4. WRONG-BIN MODAL ------------------------------------- -->
-      <div id="modal-wrong" class="modal" hidden>
-        <div class="modal-card">
-          <div class="modal-emoji" id="wrong-emoji">🚫</div>
-          <h2 class="modal-title">Not quite!</h2>
-          <p class="modal-item" id="wrong-item"></p>
-          <p class="modal-fact" id="wrong-fact"></p>
-          <p class="modal-correct" id="wrong-correct"></p>
-          <button class="btn btn-primary" id="btn-wrong-continue">Got it →</button>
-        </div>
-      </div>
-
-      <!-- 5. PAUSE MODAL ----------------------------------------- -->
-      <div id="modal-pause" class="modal" hidden>
-        <div class="modal-card">
-          <h2 class="modal-title">Paused</h2>
-          <button class="btn btn-primary" id="btn-resume">▶ Resume</button>
-          <button class="btn" id="btn-pause-home">🏠 Quit to Home</button>
-        </div>
-      </div>
-
-      <!-- 6. POST-GAME STATS ------------------------------------- -->
-      <section id="screen-stats" class="screen">
-        <div class="stats-inner">
-          <h1 class="stats-title" id="stats-title">Level Complete!</h1>
-          <div class="rating" id="stats-rating">🌍 Sustainability Hero</div>
-          <div class="stats-grid">
-            <div class="stat">
-              <span class="stat-num" id="stat-score">0</span
-              ><span class="stat-label">Final Score</span>
-            </div>
-            <div class="stat">
-              <span class="stat-num" id="stat-correct">0</span
-              ><span class="stat-label">Correct Sorts</span>
-            </div>
-            <div class="stat">
-              <span class="stat-num" id="stat-mistakes">0</span
-              ><span class="stat-label">Mistakes</span>
-            </div>
-            <div class="stat">
-              <span class="stat-num" id="stat-best-streak">0</span
-              ><span class="stat-label">Best Streak</span>
-            </div>
-          </div>
-          <div class="stats-buttons">
-            <button class="btn btn-primary" id="btn-retry">🔁 Retry</button>
-            <button class="btn" id="btn-next" hidden>➡ Next Level</button>
-            <button class="btn" id="btn-stats-home">🏠 Home</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 7. LEARN ABOUT WASTE ----------------------------------- -->
-      <section id="screen-learn" class="screen">
-        <div class="learn-inner">
-          <button class="back-btn" data-action="home">← Back</button>
-          <h1 class="learn-title">Learn About Waste</h1>
-          <p class="learn-sub">Tap a bin color to see what belongs in it.</p>
-          <div id="learn-content"><!-- filled by ui.js --></div>
-        </div>
-      </section>
-
-      <!-- 8. LEADERBOARD ----------------------------------------- -->
-      <section id="screen-leaderboard" class="screen">
-        <div class="learn-inner">
-          <button class="back-btn" data-action="home">← Back</button>
-          <h1 class="learn-title">🏆 Leaderboard</h1>
-          <ol id="leaderboard-list" class="leaderboard-list">
-            <!-- filled by ui.js -->
-          </ol>
-          <p class="learn-sub" id="leaderboard-empty" hidden>No scores yet — be the first!</p>
-        </div>
-      </section>
-    </div>
-
-    <!-- Vite entry point: imports the styles and all game modules. -->
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

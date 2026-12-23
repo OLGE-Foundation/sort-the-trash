@@ -7,9 +7,10 @@
 import { BINS, ITEMS_BY_BIN, LEVELS, QUOTES } from "./data";
 import type { HudData, LevelEndData, WrongDropData } from "./game";
 import type { Level } from "./data";
+import { load, save } from "./storage";
 
-const $ = (id: string): HTMLElement => {
-  const el = document.getElementById(id);
+export const $ = (id: string): HTMLElement => {
+  const el = document.getElementById("stt-" + id);
   if (!el) throw new Error(`Missing element #${id}`);
   return el;
 };
@@ -25,8 +26,12 @@ interface ScoreEntry {
 
 /* ---------- Screen switching ---------- */
 export function showScreen(id: string): void {
-  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
-  $(id).classList.add("active");
+  document.querySelectorAll("#stt .screen").forEach((s) => s.classList.remove("active"));
+  const screen = $(id);
+  screen.classList.add("active");
+  // Screens differ in height: if the top is out of view, bring it back.
+  const top = screen.getBoundingClientRect().top;
+  if (top < 0) window.scrollBy({ top: top - 100 });
 }
 
 /* ---------- Splash loading animation ---------- */
@@ -68,6 +73,12 @@ export function showLevelIntro(level: Level, done: () => void): void {
   }, 1600);
 }
 
+/** Leaving the game before the banner is over. */
+export function cancelLevelIntro(): void {
+  clearTimeout(introTimer);
+  $("level-intro").hidden = true;
+}
+
 /* ---------- Wrong-bin popup ---------- */
 export function showWrong({ item, correctBin }: WrongDropData, continueFn: () => void): void {
   $("wrong-emoji").textContent = item.emoji;
@@ -78,9 +89,11 @@ export function showWrong({ item, correctBin }: WrongDropData, continueFn: () =>
   modal.hidden = false;
 
   const btn = $("btn-wrong-continue");
+  btn.focus({ preventScroll: true });
   const handler = (): void => {
     btn.removeEventListener("click", handler);
     modal.hidden = true;
+    $("playfield").focus({ preventScroll: true });
     continueFn();
   };
   btn.addEventListener("click", handler);
@@ -88,13 +101,13 @@ export function showWrong({ item, correctBin }: WrongDropData, continueFn: () =>
 
 /* ---------- Level unlock progress (saved on this device) ---------- */
 function getUnlocked(): number {
-  const n = Number(localStorage.getItem(UNLOCK_KEY));
-  return Number.isFinite(n) && n >= 1 ? Math.min(n, LEVELS.length) : 1;
+  const n = Number(load(UNLOCK_KEY));
+  return Number.isInteger(n) && n >= 1 ? Math.min(n, LEVELS.length) : 1;
 }
 
 function unlockUpTo(levelNumber: number): void {
   const n = Math.min(levelNumber, LEVELS.length);
-  if (n > getUnlocked()) localStorage.setItem(UNLOCK_KEY, String(n));
+  if (n > getUnlocked()) save(UNLOCK_KEY, String(n));
 }
 
 /* ---------- Level select grid ---------- */
@@ -116,13 +129,22 @@ export function renderLevels(onPick: (levelIndex: number) => void): void {
 }
 
 /* ---------- Post-game stats ---------- */
+let unsavedScore = 0;
+
+export function saveRunScore(): void {
+  saveScore(unsavedScore);
+  unsavedScore = 0;
+}
+
 export function showLevelEnd({ won, isLastLevel, stats }: LevelEndData): void {
   if (won) unlockUpTo(stats.level + 1);
 
   // The run is over when you win the final level or run out of lives —
   // that's when the score lands on the leaderboard.
+  // Going Home after a win ends it too: main.ts calls saveRunScore().
   const runOver = (won && isLastLevel) || !won;
-  if (runOver) saveScore(stats.score);
+  unsavedScore = stats.score;
+  if (runOver) saveRunScore();
 
   const finalWin = won && isLastLevel;
   let title: string;
@@ -173,7 +195,7 @@ function confetti(container: HTMLElement): void {
 /* ---------- Leaderboard (localStorage) ---------- */
 function getScores(): ScoreEntry[] {
   try {
-    return (JSON.parse(localStorage.getItem(LB_KEY) ?? "null") as ScoreEntry[]) || [];
+    return (JSON.parse(load(LB_KEY) ?? "null") as ScoreEntry[]) || [];
   } catch (_e) {
     return [];
   }
@@ -184,7 +206,7 @@ export function saveScore(score: number): void {
   const scores = getScores();
   scores.push({ score, date: new Date().toLocaleDateString() });
   scores.sort((a, b) => b.score - a.score);
-  localStorage.setItem(LB_KEY, JSON.stringify(scores.slice(0, 10)));
+  save(LB_KEY, JSON.stringify(scores.slice(0, 10)));
 }
 
 export function renderLeaderboard(): void {
@@ -236,12 +258,12 @@ export function renderLearn(): void {
 
 /* ---------- Sound toggle ---------- */
 function isSoundOn(): boolean {
-  return localStorage.getItem(SOUND_KEY) !== "off";
+  return load(SOUND_KEY) !== "off";
 }
 
 export function toggleSound(): boolean {
   const on = !isSoundOn();
-  localStorage.setItem(SOUND_KEY, on ? "on" : "off");
+  save(SOUND_KEY, on ? "on" : "off");
   refreshSoundLabel();
   return on;
 }
